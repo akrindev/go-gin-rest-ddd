@@ -1,0 +1,73 @@
+# User Management API Tests
+# Base URL
+@baseUrl = http://localhost:9888
+
+### Health Check
+GET {{baseUrl}}/health HTTP/1.1
+
+### Create a new user
+# @name createUser
+POST {{baseUrl}}/api/v1/users
+Content-Type: application/json
+
+{
+    "first_name": "John",
+    "last_name": "Doe",
+    "email": "john.doe.unique@example.com",
+    "password": "password123",
+    "age": 30,
+    "phone": "+1234567890"
+}
+
+### Get all users with pagination
+# @name getAllUsers
+GET {{baseUrl}}/api/v1/users?limit=10&offset=0
+
+### Get user by ID
+# @name getUserById
+@userId = {{createUser.response.body.$.data.id}}
+GET {{baseUrl}}/api/v1/users/{{userId}}
+
+### Get user by email
+# @name getUserByEmail
+@userEmail = {{createUser.response.body.$.data.email}}
+GET {{baseUrl}}/api/v1/users/email/{{userEmail}}
+
+### Update user
+# @name updateUser
+PUT {{baseUrl}}/api/v1/users/{{userId}}
+Content-Type: application/json
+
+{
+    "first_name": "John Updated",
+    "age": 31
+}
+
+### Delete user
+# @name deleteUser
+DELETE {{baseUrl}}/api/v1/users/{{userId}}
+
+### Error Cases
+### Try to create user with existing email
+# @name createUserDuplicateEmail
+POST {{baseUrl}}/api/v1/users
+Content-Type: application/json
+
+{
+    "first_name": "John",
+    "last_name": "Doe",
+    "email": "john.doe@example.com",
+    "password": "password123",
+    "age": 30
+}
+
+### Try to get non-existent user
+GET {{baseUrl}}/api/v1/users/00000000-0000-0000-0000-000000000000
+
+### Try to update non-existent user
+PUT {{baseUrl}}/api/v1/users/00000000-0000-0000-0000-000000000000
+Content-Type: application/json
+
+{
+    "first_name": "Non Existent"
+}
